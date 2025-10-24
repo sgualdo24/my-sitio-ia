@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Inteligencia Artificial — Guía Divulgativa (SPA)</title>
+<meta name="description" content="Guía divulgativa y accesible sobre Inteligencia Artificial. Single-file SPA con navegación por teclado, desvanecimiento entre secciones, multimedia y formulario de contacto.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+<style>
+  /* ===========================
+     VARIABLES & PALETA (azul degradado)
+     =========================== */
+  :root{
+    --bg-top:#0b2b57;
+    --bg-mid:#1b5fa8;
+    --bg-bottom:#cfeeff;
+    --card:#ffffff;
+    --muted:#3f5d75;
+    --accent:#0a66c2;
+    --accent-2:#0d85ff;
+    --glass: rgba(255,255,255,0.9);
+    --radius:12px;
+    --focus: 0 0 0 4px rgba(13,133,255,0.12);
+    --maxw:1150px;
+    --transition: 420ms cubic-bezier(.2,.9,.24,1);
+  }
+
+  /* ===========================
+     RESET
+     =========================== */
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0;font-family:Inter, Roboto, system-ui, -apple-system, "Segoe UI", Arial; -webkit-font-smoothing:antialiased; color:#06243a}
+  body{
+    background: linear-gradient(180deg, var(--bg-top), var(--bg-mid) 35%, var(--bg-bottom) 100%);
+    -webkit-font-smoothing:antialiased;
+    margin:0;
+    padding:20px;
+  }
+  a{color:var(--accent-2)}
+  img{max-width:100%;display:block;border-radius:8px}
+
+  /* ===========================
+     LAYOUT WRAPPER
+     =========================== */
+  .wrap{max-width:var(--maxw);margin:22px auto;padding:20px;background:linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,255,255,0.92));border-radius:14px;box-shadow:0 20px 60px rgba(3,12,40,0.12)}
+  header{display:flex;gap:18px;align-items:center}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:84px;height:84px;border-radius:12px;background:linear-gradient(180deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:800;font-size:20px;box-shadow:0 8px 30px rgba(13,133,255,0.08)}
+  .title h1{margin:0;font-size:1.5rem;color:#042a44}
+  .title p{margin:6px 0 0;color:var(--muted)}
+
+  nav.toc{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  nav.toc a{
+    background:transparent;padding:8px 12px;border-radius:999px;color:#063259;font-weight:600;border:1px solid rgba(4,42,73,0.06);
+    text-decoration:none;
+  }
+  nav.toc a:hover{background:rgba(13,133,255,0.06)}
+  nav.toc a:focus{outline:none;box-shadow:var(--focus)}
+
+  .actions{margin-left:auto;display:flex;gap:10px;align-items:center}
+  .btn{background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;padding:10px 14px;border-radius:999px;border:0;font-weight:700;cursor:pointer;box-shadow:0 8px 30px rgba(4,42,73,0.06);transition:transform .12s}
+  .btn.secondary{background:transparent;color:#063259;border:1px solid rgba(4,42,73,0.06)}
+  .btn:active{transform:translateY(1px)}
+
+  /* ===========================
+     MAIN LAYOUT
+     =========================== */
+  .hero{
+    margin-top:18px;padding:22px;border-radius:12px;display:grid;grid-template-columns:1fr 360px;gap:16px;background:linear-gradient(180deg, rgba(255,255,255,1), rgba(255,255,255,0.98));box-shadow:0 18px 50px rgba(3,12,40,0.08)
+  }
+  .hero h2{margin:0;color:var(--accent-2);font-size:1.45rem}
+  .hero p{margin-top:10px;color:var(--muted)}
+
+  .hero-aside{background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(4,42,73,0.04)}
+  .stat{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;background:#fff;border:1px solid rgba(4,42,73,0.03);margin-bottom:8px}
+  .stat .k{font-weight:800;color:var(--accent-2)} .stat p{margin:0;color:var(--muted);font-size:0.92rem}
+
+  /* ===========================
+     SECTIONS (SPA)
+     =========================== */
+  /* container for page-like sections */
+  .pages{position:relative;margin-top:18px;min-height:520px}
+  .page{
+    position:absolute;left:0;top:0;width:100%;
+    opacity:0;visibility:hidden;transform:translateY(8px);
+    transition: opacity var(--transition), transform var(--transition), visibility 0s linear calc(var(--transition) * 0.001);
+    padding:18px;background:transparent;border-radius:10px;
+  }
+  .page.active{
+    opacity:1;visibility:visible;transform:none;transition: opacity var(--transition), transform var(--transition);
+  }
+
+  /* content card styling used inside pages */
+  .card{background:var(--card);padding:18px;border-radius:10px;border:1px solid rgba(4,42,73,0.04);box-shadow:0 10px 30px rgba(3,12,40,0.04);margin-bottom:14px}
+  .card h3{margin-top:0;color:#063259}
+  .muted{color:var(--muted)}
+
+  /* two column content */
+  .two-col{display:grid;grid-template-columns:1fr 360px;gap:16px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+  /* gallery */
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin-top:12px}
+  .gallery img{height:120px;object-fit:cover;border-radius:8px;cursor:pointer;border:1px solid rgba(4,42,73,0.03);transition:transform .18s}
+  .gallery img:hover{transform:translateY(-6px)}
+
+  /* video grid */
+  .videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+  .video-embed{position:relative;padding-bottom:56.25%;height:0;border-radius:8px;overflow:hidden}
+  .video-embed iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0}
+
+  /* accordion (touch + keyboard) */
+  .accordion .item{border-bottom:1px solid rgba(4,42,73,0.03)}
+  .accordion .heading{width:100%;padding:12px;background:transparent;border:0;display:flex;justify-content:space-between;align-items:center;font-weight:700;color:var(--accent)}
+  .accordion .panel{max-height:0;overflow:hidden;transition:max-height .35s ease;padding:0 12px}
+  .accordion .panel.open{padding:12px}
+
+  /* contact form */
+  form.contact{display:grid;gap:10px}
+  label{font-weight:700;color:var(--accent);font-size:0.95rem;margin-bottom:6px}
+  input,textarea,select{padding:10px;border-radius:8px;border:1px solid rgba(4,42,73,0.06);background:transparent;color:#06243a}
+  input:focus,textarea:focus,select:focus{outline:none;box-shadow:var(--focus)}
+
+  .submit-row{display:flex;gap:10px;align-items:center}
+  .status{color:var(--muted);font-size:0.95rem}
+
+  /* floating home button */
+  .float-home{position:fixed;right:18px;bottom:18px;z-index:9999;background:linear-gradient(180deg,var(--accent-2),var(--accent));width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;color:white;border:0;box-shadow:0 12px 40px rgba(3,12,40,0.14);cursor:pointer}
+  .float-home:focus{outline:none;box-shadow:var(--focus)}
+
+  /* shortcuts panel */
+  .shortcuts{position:fixed;left:18px;bottom:18px;background:var(--card);padding:12px;border-radius:10px;border:1px solid rgba(4,42,73,0.04);color:var(--muted);z-index:9998;box-shadow:0 12px 40px rgba(3,12,40,0.10)}
+  .shortcuts h4{margin:0 0 8px 0;color:var(--accent-2)}
+  .shortcuts button{background:transparent;border:1px solid rgba(4,42,73,0.04);padding:8px 10px;border-radius:8px;cursor:pointer}
+
+  /* responsive */
+  @media (max-width:1120px){
+    .hero{grid-template-columns:1fr}
+    .two-col{grid-template-columns:1fr}
+    .two-col .aside{order:2}
+  }
+  @media (max-width:640px){
+    .wrap{padding:12px}
+    .logo{width:64px;height:64px}
+    .gallery img{height:90px}
+    .videos{grid-template-columns:1fr}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap" id="site-wrap">
+    <!-- Skip link -->
+    <a href="#main" class="sr-only" id="skip">Saltar al contenido</a>
+
+    <!-- HEADER -->
+    <header aria-label="Encabezado principal">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">IA</div>
+        <div class="title">
+          <h1>Inteligencia Artificial — Guía Divulgativa</h1>
+          <p class="muted">Explora definiciones, historia, técnicas, aplicaciones, ética, multimedia y más.</p>
+
+          <nav class="toc" aria-label="Navegación principal">
+            <a href="#inicio" data-page="inicio" tabindex="0">Inicio</a>
+            <a href="#historia" data-page="historia" tabindex="0">Historia</a>
+            <a href="#tecnicas" data-page="tecnicas" tabindex="0">Técnicas</a>
+            <a href="#aplicaciones" data-page="aplicaciones" tabindex="0">Aplicaciones</a>
+            <a href="#galeria" data-page="galeria" tabindex="0">Galería</a>
+            <a href="#videos" data-page="videos" tabindex="0">Vídeos</a>
+            <a href="#etica" data-page="etica" tabindex="0">Ética</a>
+            <a href="#recursos" data-page="recursos" tabindex="0">Recursos</a>
+            <a href="#contacto" data-page="contacto" tabindex="0">Contáctanos</a>
+          </nav>
+        </div>
+      </div>
+
+      <div class="actions" role="region" aria-label="Acciones">
+        <button class="btn" id="btn-demo" aria-controls="demo">Ir a demo</button>
+        <button class="btn secondary" id="btn-toggle-shortcuts">Ocultar atajos</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <h2 id="hero-title">Aprende sobre Inteligencia Artificial — explicado para todos</h2>
+        <p class="muted">Navega por las "páginas" (secciones) con el menú o usa atajos de teclado: <kbd>H</kbd> (Inicio), <kbd>C</kbd> (Contacto), <kbd>?</kbd> (Mostrar/Ocultar atajos), <kbd>↑</kbd>/<kbd>↓</kbd> (navegar).</p>
+        <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="start-btn">Comenzar</button>
+          <button class="btn secondary" id="btn-gallery" data-page="galeria">Ir a galería</button>
+        </div>
+      </div>
+
+      <aside class="hero-aside" aria-hidden="false">
+        <div class="stat"><div class="k">1956</div><p>Conferencia de Dartmouth — "IA" nace como disciplina.</p></div>
+        <div class="stat"><div class="k">2012</div><p>ImageNet — impulso al deep learning.</p></div>
+        <div class="stat"><div class="k">2020s</div><p>LLMs, multimodalidad y despliegue masivo.</p></div>
+      </aside>
+    </section>
+
+    <!-- PAGES (SPA) -->
+    <div class="pages" id="pages">
+
+      <!-- Inicio (page) -->
+      <article id="inicio" class="page active" role="article" aria-labelledby="p-inicio">
+        <div class="card">
+          <h3 id="p-inicio">Bienvenido — ¿Qué encontrarás en esta guía?</h3>
+          <p class="muted">Contenido divulgativo, ejemplos visuales y recursos para profundizar. Esta es una SPA: al navegar no se recarga la página; el contenido cambia con desvanecimiento.</p>
+          <div style="margin-top:12px" class="two-col">
+            <div>
+              <p>Lee secciones como <strong>Historia</strong> para entender cómo evolucionó la IA, o visita <strong>Técnicas</strong> para conocer los enfoques modernos. En <strong>Galería</strong> y <strong>Vídeos</strong> encontrarás material visual y educativo.</p>
+              <ul>
+                <li>Define términos clave y conceptos.</li>
+                <li>Explora aplicaciones reales por industria.</li>
+                <li>Consulta recursos académicos y tutoriales.</li>
+              </ul>
+            </div>
+            <aside class="aside">
+              <div class="card" style="padding:12px">
+                <strong>Consejo rápido</strong>
+                <p class="muted" style="margin:6px 0 0">Usa <kbd>Tab</kbd> para navegar y <kbd>Enter</kbd> para activar. Pulsa <kbd>?</kbd> para ver u ocultar los atajos.</p>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Resumen ejecutivo</h3>
+          <p class="muted">IA = datos + modelos + cómputo + evaluación. El despliegue responsable requiere gobernanza, documentación y monitorización continua.</p>
+        </div>
+      </article>
+
+      <!-- Historia -->
+      <article id="historia" class="page" role="article" aria-labelledby="p-historia">
+        <div class="card">
+          <h3 id="p-historia">Historia de la Inteligencia Artificial</h3>
+          <p class="muted">Breve recorrido desde los orígenes hasta la actualidad.</p>
+
+          <div style="margin-top:10px" class="card">
+            <h4>Línea de tiempo esencial</h4>
+            <ol class="muted">
+              <li>Antes de 1950 — ideas teóricas y autómatas.</li>
+              <li>1956 — Dartmouth: surge formalmente la investigación en IA.</li>
+              <li>Décadas 60-70 — primeros sistemas expertos y NLP inicial.</li>
+              <li>1980s — sistemas expertos comerciales y primer "invierno" de la IA.</li>
+              <li>1990s — nuevos métodos de ML y aumentos de capacidad computacional.</li>
+              <li>2012 — AlexNet / ImageNet: deep learning revoluciona visión.</li>
+              <li>2017 — Transformer: cambio de paradigma en NLP.</li>
+              <li>2020s — LLMs, diffusion models y despliegue multimodal.</li>
+            </ol>
+          </div>
+
+          <div style="margin-top:12px" class="cols">
+            <div class="card">
+              <h4>Lecturas recomendadas</h4>
+              <ul class="muted">
+                <li><a href="https://en.wikipedia.org/wiki/Artificial_intelligence" target="_blank" rel="noopener">Wikipedia: Artificial intelligence</a></li>
+                <li><a href="https://www.britannica.com/technology/artificial-intelligence" target="_blank" rel="noopener">Britannica</a></li>
+                <li><a href="https://www.nature.com/subjects/artificial-intelligence" target="_blank" rel="noopener">Nature: Artificial Intelligence</a></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h4>Hitos técnicos</h4>
+              <p class="muted">Perceptrón, backpropagation, SVMs, CNNs, RNNs, Transformers, diffusion models.</p>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Técnicas -->
+      <article id="tecnicas" class="page" role="article" aria-labelledby="p-tecnicas">
+        <div class="card">
+          <h3 id="p-tecnicas">Técnicas y paradigmas</h3>
+          <p class="muted">Comparación práctica entre enfoques y cuándo aplicarlos.</p>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Aprendizaje supervisado, no supervisado y por refuerzo</h4>
+            <p class="muted">Supervisado para clasificación/regresión; no supervisado para descubrimiento de estructura; refuerzo para agentes que aprenden por recompensa.</p>
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Arquitecturas relevantes</h4>
+            <ul class="muted">
+              <li><strong>CNNs</strong> — visión por computador.</li>
+              <li><strong>RNN / LSTM</strong> — secuencias (historicamente).</li>
+              <li><strong>Transformers</strong> — NLP y multimodalidad.</li>
+              <li><strong>GNN</strong> — datos en grafo (química, redes).</li>
+              <li><strong>Modelos generativos</strong> — GAN, VAE, Diffusion Models.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <h4>Métricas & evaluación</h4>
+            <p class="muted">Accuracy, precision, recall, F1, ROC-AUC, mAP, IoU, perplexity, BLEU/ROUGE según la tarea.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Aplicaciones -->
+      <article id="aplicaciones" class="page" role="article" aria-labelledby="p-aplicaciones">
+        <div class="card">
+          <h3 id="p-aplicaciones">Aplicaciones por industria</h3>
+          <p class="muted">Ejemplos reales y beneficios potenciales.</p>
+
+          <div class="card">
+            <h4>Salud</h4>
+            <p class="muted">Análisis de imágenes médicas, apoyo en diagnóstico, descubrimiento de fármacos y telemedicina.</p>
+          </div>
+
+          <div class="card">
+            <h4>Finanzas</h4>
+            <p class="muted">Detección de fraude, puntuación de crédito, análisis de riesgo y trading algorítmico.</p>
+          </div>
+
+          <div class="card">
+            <h4>Transporte</h4>
+            <p class="muted">Optimización logística, conducción asistida y sistemas de planificación de rutas.</p>
+          </div>
+
+          <div class="card">
+            <h4>Medios & Entretenimiento</h4>
+            <p class="muted">Personalización de contenido, generación creativa (texto, imágenes, audio) y producción asistida.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Galería -->
+      <article id="galeria" class="page" role="article" aria-labelledby="p-galeria">
+        <div class="card">
+          <h3 id="p-galeria">Galería multimedia</h3>
+          <p class="muted">Imágenes seleccionadas para ilustrar conceptos clave.</p>
+
+          <div class="gallery" id="gallery-grid" aria-label="Galería de imágenes">
+            <!-- Many images with srcset and lazy loading -->
+            <img loading="lazy" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Artificial_Intelligence_Concept_Art.webp/640px-Artificial_Intelligence_Concept_Art.webp.png 640w, https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Artificial_Intelligence_Concept_Art.webp/800px-Artificial_Intelligence_Concept_Art.webp.png 800w" sizes="(max-width:600px) 100vw, 200px" src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e4/Artificial_Intelligence_Concept_Art.webp/640px-Artificial_Intelligence_Concept_Art.webp.png" alt="Arte conceptual de IA">
+            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/0/02/Artificial_neural_network.svg/800px-Artificial_neural_network.svg.png" alt="Diagrama de red neuronal">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1542831371-29b0f74f9713?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6a6d2e2f54a2f3b9d3b7d1c5d9a2f6f8" alt="Código y datos sobre escritorio">
+            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Deep_Learning.jpg/640px-Deep_Learning.jpg" alt="Deep Learning">
+            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/87/Future_AI_city.jpg/640px-Future_AI_city.jpg" alt="Ciudad futurista con IA">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1547425260-76bcadfb4f2c?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=8b7f0b8a40a2b3d9d1e6d5a64f3f1bb3" alt="Robot en laboratorio">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1555949963-aa79dcee9816?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6b94d7a9b1f5d3a6c2b98a6fa3fc9c0f" alt="Circuitos y datos">
+            <img loading="lazy" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/AI_ethics.jpg/640px-AI_ethics.jpg" alt="Ética en IA">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1518779578993-ec3579fee39f?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3e4f9d3d9f9c3c2a1f9a6c5d" alt="Persona usando IA en laptop">
+            <img loading="lazy" src="https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=9a5fef6b2c3b4a8aa60e3d5c0a6b1f0e" alt="Brazo robótico">
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Cómo usar la galería</h4>
+            <p class="muted">Pulsa una imagen para ampliar (esc para cerrar). Puedes navegar con las flechas ← → cuando la imagen está ampliada.</p>
+          </div>
+        </div>
+      </article>
+
+      <!-- Videos -->
+      <article id="videos" class="page" role="article" aria-labelledby="p-videos">
+        <div class="card">
+          <h3 id="p-videos">Vídeos educativos seleccionados</h3>
+          <p class="muted">Charlas y explicaciones para distintos niveles.</p>
+
+          <div class="videos">
+            <div class="video-embed card">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/a0_lo_GDcFw" title="CrashCourse - What is AI?" allowfullscreen></iframe>
+            </div>
+
+            <div class="video-embed card">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/ugWDIIOHtPA" title="Attention is all you need - explanation" allowfullscreen></iframe>
+            </div>
+
+            <div class="video-embed card">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/Yo6b6w9f8Mc" title="Two Minute Papers - AI highlights" allowfullscreen></iframe>
+            </div>
+
+            <div class="video-embed card">
+              <iframe loading="lazy" src="https://www.youtube.com/embed/FeHb2dZCwNE" title="Intro to Neural Networks" allowfullscreen></iframe>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Ética -->
+      <article id="etica" class="page" role="article" aria-labelledby="p-etica">
+        <div class="card">
+          <h3 id="p-etica">Ética, sesgo y gobernanza</h3>
+          <p class="muted">Principios, riesgos y recomendaciones para un despliegue responsable.</p>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Riesgos principales</h4>
+            <ul class="muted">
+              <li>Sesgos en datos y modelos — impacto en grupos subrepresentados.</li>
+              <li>Privacidad y seguridad — datos sensibles y ataques adversarios.</li>
+              <li>Desinformación y deepfakes — confianza en contenidos generados.</li>
+              <li>Impacto laboral — automatización y rediseño de tareas.</li>
+            </ul>
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Buenas prácticas</h4>
+            <ul class="muted">
+              <li>Auditorías de equidad y robustez.</li>
+              <li>Model cards y datasheets para datasets.</li>
+              <li>Privacidad diferencial y aprendizaje federado.</li>
+              <li>Plan de monitorización post-despliegue.</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- Recursos -->
+      <article id="recursos" class="page" role="article" aria-labelledby="p-recursos">
+        <div class="card">
+          <h3 id="p-recursos">Recursos recomendados</h3>
+          <p class="muted">Enlaces a laboratorios, papers, cursos y herramientas.</p>
+
+          <div class="cols" style="margin-top:12px">
+            <div class="card">
+              <h4>Laboratorios & empresas</h4>
+              <ul class="muted">
+                <li><a href="https://openai.com" target="_blank" rel="noopener">OpenAI</a></li>
+                <li><a href="https://deepmind.com" target="_blank" rel="noopener">DeepMind</a></li>
+                <li><a href="https://ai.google" target="_blank" rel="noopener">Google AI</a></li>
+                <li><a href="https://ai.facebook.com" target="_blank" rel="noopener">Meta AI</a></li>
+                <li><a href="https://huggingface.co" target="_blank" rel="noopener">Hugging Face</a></li>
+              </ul>
+            </div>
+
+            <div class="card">
+              <h4>Papers & cursos</h4>
+              <ul class="muted">
+                <li><a href="https://arxiv.org/abs/1706.03762" target="_blank" rel="noopener">Attention is All You Need — Vaswani et al. (2017)</a></li>
+                <li><a href="https://www.cs.toronto.edu/~hinton/absps/imagenet.pdf" target="_blank" rel="noopener">AlexNet / ImageNet (2012)</a></li>
+                <li><a href="https://cs231n.github.io/" target="_blank" rel="noopener">CS231n — Stanford</a></li>
+                <li><a href="https://www.fast.ai/" target="_blank" rel="noopener">Fast.ai — Cursos prácticos</a></li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="margin-top:12px" class="card">
+            <h4>Herramientas</h4>
+            <div class="muted">
+              <a href="https://pytorch.org" target="_blank" rel="noopener">PyTorch</a> ·
+              <a href="https://www.tensorflow.org" target="_blank" rel="noopener">TensorFlow</a> ·
+              <a href="https://scikit-learn.org" target="_blank" rel="noopener">scikit-learn</a> ·
+              <a href="https://www.tensorflow.org/js" target="_blank" rel="noopener">TensorFlow.js</a>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Demo (canvas small) -->
+      <article id="demo" class="page" role="article" aria-labelledby="p-demo">
+        <div class="card">
+          <h3 id="p-demo">Demo visual interactiva</h3>
+          <p class="muted">Haz clic o toca para generar pulsos que viajan por una red conceptual.</p>
+          <div class="card">
+            <canvas id="nn-canvas" width="1000" height="420" style="width:100%;height:360px;border-radius:8px;background:#f6fbff"></canvas>
+          </div>
+        </div>
+      </article>
+
+      <!-- Contacto -->
+      <article id="contacto" class="page" role="article" aria-labelledby="p-contacto">
+        <div class="card">
+          <h3 id="p-contacto">Contáctanos</h3>
+          <p class="muted">Completa el formulario y simularemos el envío localmente. No se enviarán datos fuera de tu navegador.</p>
+
+          <form id="contact-form" class="contact" aria-label="Formulario de contacto">
+            <div>
+              <label for="name">Nombre</label>
+              <input id="name" name="name" type="text" placeholder="Tu nombre" required>
+            </div>
+            <div>
+              <label for="email">Correo electrónico</label>
+              <input id="email" name="email" type="email" placeholder="tu@correo.com" required>
+            </div>
+            <div>
+              <label for="subject">Asunto</label>
+              <input id="subject" name="subject" type="text" placeholder="Motivo del mensaje" required>
+            </div>
+            <div>
+              <label for="message">Mensaje</label>
+              <textarea id="message" name="message" rows="6" placeholder="Escribe tu consulta..." required></textarea>
+            </div>
+
+            <div class="submit-row">
+              <button type="submit" class="btn" id="send-btn">Enviar mensaje</button>
+              <button type="button" class="btn secondary" id="clear-btn">Limpiar</button>
+              <div id="form-status" class="status" role="status" aria-live="polite" style="margin-left:10px"></div>
+            </div>
+          </form>
+        </div>
+      </article>
+
+    </div> <!-- end pages -->
+
+    <!-- FOOTER -->
+    <footer style="margin-top:18px;text-align:center;color:var(--muted);font-size:0.95rem;padding:12px">
+      © 2025 — Guía divulgativa sobre Inteligencia Artificial — Recursos públicos: Wikimedia, Unsplash, YouTube.
+    </footer>
+  </div>
+
+  <!-- FLOAT HOME BUTTON -->
+  <button class="float-home" id="home-btn" aria-label="Volver al inicio" title="Volver al inicio">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M3 11.5L12 4l9 7.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M5 21h14a1 1 0 0 0 1-1v-8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </button>
+
+  <!-- SHORTCUTS PANEL -->
+  <div class="shortcuts" id="shortcuts-panel" role="dialog" aria-live="polite" aria-label="Atajos de teclado">
+    <h4>Atajos / Navegación</h4>
+    <div style="margin-top:8px;color:var(--muted)">
+      <div><strong>H</strong> → Ir al inicio</div>
+      <div><strong>C</strong> → Ir a contacto</div>
+      <div><strong>G</strong> → Ir a galería</div>
+      <div><strong>V</strong> → Ir a vídeos</div>
+      <div><strong>↑</strong> / <strong>↓</strong> → Navegar sección anterior/siguiente</div>
+      <div><strong>?</strong> → Mostrar/ocultar este panel</div>
+    </div>
+    <button id="toggle-shortcuts" style="margin-top:10px;padding:8px;border-radius:8px;border:1px solid rgba(4,42,73,0.04);background:transparent;cursor:pointer">Ocultar panel</button>
+  </div>
+
+  <!-- IMAGE LIGHTBOX (simple) -->
+  <div id="lightbox" aria-hidden="true" style="position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(2,6,23,0.7);z-index:10000">
+    <button id="lb-close" aria-label="Cerrar" style="position:absolute;right:18px;top:18px;padding:10px;border-radius:8px;border:0;background:#fff;cursor:pointer">Cerrar</button>
+    <img id="lb-img" src="" alt="Ampliación" style="max-width:92%;max-height:86%;border-radius:8px;box-shadow:0 20px 60px rgba(0,0,0,0.6)">
+  </div>
+
+<script>
+/* ============================
+   SPA ROUTING + FADE (hashless, stateful)
+   ============================ */
+
+/* Page IDs in desired order */
+const PAGE_ORDER = ['inicio','historia','tecnicas','aplicaciones','galeria','videos','etica','recursos','demo','contacto'];
+const pages = {};
+PAGE_ORDER.forEach(id => {
+  const el = document.getElementById(id);
+  if(el) pages[id] = el;
+});
+
+/* Show page by id with fade transition */
+function showPage(id, pushState=true){
+  if(!pages[id]) id='inicio';
+  // hide current active
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  // set active
+  pages[id].classList.add('active');
+  // update URL hash (optional) - we use history to avoid full reload
+  if(pushState){
+    try { history.replaceState({page:id}, '', '#'+id); } catch(e) {}
+  } else {
+    try { history.pushState({page:id}, '', '#'+id); } catch(e) {}
+  }
+  // set focus to top of page for accessibility
+  pages[id].setAttribute('tabindex','-1');
+  setTimeout(()=> pages[id].focus({preventScroll:true}), 420);
+}
+
+/* Initialize: check location.hash or default */
+function initialRoute(){
+  const hash = location.hash.replace('#','');
+  if(hash && pages[hash]) showPage(hash, false); else showPage('inicio', false);
+}
+initialRoute();
+
+/* Clicks on nav */
+document.querySelectorAll('nav.toc a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const page = a.getAttribute('data-page');
+    if(page) showPage(page);
+  });
+});
+
+/* Buttons linking to pages */
+document.getElementById('start-btn').addEventListener('click', ()=> showPage('tecnicas'));
+document.getElementById('btn-gallery').addEventListener('click', ()=> showPage('galeria'));
+document.getElementById('btn-demo').addEventListener('click', ()=> showPage('demo'));
+
+/* Home floating button */
+const homeBtn = document.getElementById('home-btn');
+homeBtn.addEventListener('click', ()=> showPage('inicio'));
+homeBtn.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); showPage('inicio'); } });
+
+/* History navigation */
+window.addEventListener('popstate', (e) => {
+  const state = e.state;
+  if(state && state.page && pages[state.page]) showPage(state.page, false);
+});
+
+/* ============================
+   Keyboard navigation & shortcuts
+   ============================ */
+const shortcutsPanel = document.getElementById('shortcuts-panel');
+let shortcutsVisible = true;
+function toggleShortcuts(val){
+  shortcutsVisible = (typeof val === 'boolean') ? val : !shortcutsVisible;
+  shortcutsPanel.style.display = shortcutsVisible ? 'block' : 'none';
+}
+document.getElementById('toggle-shortcuts').addEventListener('click', ()=> toggleShortcuts(false));
+document.getElementById('btn-toggle-shortcuts').addEventListener('click', ()=> toggleShortcuts());
+
+document.addEventListener('keydown', (e) => {
+  const tag = document.activeElement.tagName.toLowerCase();
+  if(tag === 'input' || tag === 'textarea' || tag === 'select') return; // don't override typing
+
+  // '?' toggle
+  if(e.key === '?'){ toggleShortcuts(); e.preventDefault(); return; }
+  // H -> Home
+  if(e.key === 'h' || e.key === 'H'){ showPage('inicio'); e.preventDefault(); return; }
+  // C -> Contact
+  if(e.key === 'c' || e.key === 'C'){ showPage('contacto'); e.preventDefault(); return; }
+  // G -> Galería
+  if(e.key === 'g' || e.key === 'G'){ showPage('galeria'); e.preventDefault(); return; }
+  // V -> Videos
+  if(e.key === 'v' || e.key === 'V'){ showPage('videos'); e.preventDefault(); return; }
+
+  // Arrow navigation (previous/next)
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    // find current page index by checking which is active
+    let idx = PAGE_ORDER.findIndex(id => pages[id].classList.contains('active'));
+    if(idx === -1) idx = 0;
+    if(e.key === 'ArrowDown') idx = Math.min(PAGE_ORDER.length - 1, idx + 1);
+    else idx = Math.max(0, idx - 1);
+    showPage(PAGE_ORDER[idx]);
+  }
+});
+
+/* ============================
+   Intersection reveal for cards/images (lazy visual)
+   ============================ */
+(function(){
+  const elems = document.querySelectorAll('.card, .gallery img, .video-embed');
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => {
+      if(en.isIntersecting){
+        en.target.style.opacity = '1';
+        en.target.style.transform = 'translateY(0)';
+        io.unobserve(en.target);
+      }
+    });
+  }, {threshold:0.06});
+  elems.forEach(el => {
+    el.style.opacity = '0'; el.style.transform = 'translateY(10px)'; el.style.transition = 'opacity 700ms, transform 700ms';
+    io.observe(el);
+  });
+})();
+
+/* ============================
+   Contact form (simulado, con validación básica)
+   ============================ */
+const form = document.getElementById('contact-form');
+const status = document.getElementById('form-status');
+const clearBtn = document.getElementById('clear-btn');
+if(form){
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = form.name.value.trim();
+    const email = form.email.value.trim();
+    const subject = form.subject.value.trim();
+    const message = form.message.value.trim();
+    if(!name || !email || !subject || !message){
+      status.textContent = 'Por favor completa todos los campos.';
+      return;
+    }
+    const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if(!emailRe.test(email)){
+      status.textContent = 'Formato de correo no válido.';
+      return;
+    }
+    status.textContent = 'Enviando...';
+    document.getElementById('send-btn').disabled = true;
+    setTimeout(()=> {
+      status.textContent = '¡Mensaje enviado! Gracias. (Simulación local)';
+      form.reset();
+      document.getElementById('send-btn').disabled = false;
+    }, 1100);
+  });
+  clearBtn.addEventListener('click', ()=> { form.reset(); status.textContent = 'Formulario limpiado.'; });
+}
+
+/* ============================
+   Gallery Lightbox (keyboard friendly)
+   ============================ */
+const gallery = document.getElementById('gallery-grid');
+const lightbox = document.getElementById('lightbox');
+const lbImg = document.getElementById('lb-img');
+const lbClose = document.getElementById('lb-close');
+let currentGalleryIndex = -1;
+let galleryImages = [];
+
+if(gallery){
+  galleryImages = Array.from(gallery.querySelectorAll('img'));
+  galleryImages.forEach((img, idx) => {
+    img.addEventListener('click', ()=> openLightbox(idx));
+    img.addEventListener('keydown', (e)=> { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openLightbox(idx); } });
+    img.setAttribute('tabindex','0');
+  });
+}
+
+function openLightbox(idx){
+  if(!galleryImages[idx]) return;
+  lbImg.src = galleryImages[idx].src || galleryImages[idx].getAttribute('src');
+  lightbox.style.display = 'flex';
+  lightbox.setAttribute('aria-hidden','false');
+  lbClose.focus();
+  currentGalleryIndex = idx;
+}
+function closeLightbox(){
+  lightbox.style.display = 'none';
+  lightbox.setAttribute('aria-hidden','true');
+  lbImg.src = '';
+  currentGalleryIndex = -1;
+}
+lbClose.addEventListener('click', closeLightbox);
+document.getElementById('lightbox').addEventListener('click', (e)=> { if(e.target === lbImg) return; closeLightbox(); });
+
+// keyboard navigation in lightbox
+document.addEventListener('keydown', (e)=> {
+  if(lightbox.style.display !== 'flex') return;
+  if(e.key === 'Escape'){ closeLightbox(); }
+  if(e.key === 'ArrowLeft'){ if(currentGalleryIndex>0) openLightbox(currentGalleryIndex-1); }
+  if(e.key === 'ArrowRight'){ if(currentGalleryIndex < galleryImages.length-1) openLightbox(currentGalleryIndex+1); }
+});
+
+/* ============================
+   Demo Canvas (visual pulses)
+   ============================ */
+(function(){
+  const canvas = document.getElementById('nn-canvas');
+  if(!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  function resize(){
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width = canvas.clientWidth * dpr;
+    canvas.height = canvas.clientHeight * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  resize(); window.addEventListener('resize', resize);
+
+  const layers = [6,10,8,6];
+  let nodes=[], links=[];
+  function layout(){
+    nodes=[]; links=[];
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    const padding = 36;
+    for(let i=0;i<layers.length;i++){
+      const x = padding + i * ((w - 2*padding) / (layers.length-1));
+      const count = layers[i];
+      for(let j=0;j<count;j++){
+        const y = padding + (j+0.5) * ((h - 2*padding) / count);
+        nodes.push({x,y,act:0,layer:i,idx:j});
+      }
+    }
+    for(let l=0;l<layers.length-1;l++){
+      const start = nodes.findIndex(n=>n.layer===l);
+      const end = nodes.findIndex(n=>n.layer===l+1);
+      for(let i=0;i<layers[l];i++){
+        for(let j=0;j<layers[l+1];j++){
+          links.push({a:nodes[start+i], b:nodes[end+j], w: Math.random()*0.6+0.2});
+        }
+      }
+    }
+  }
+  layout();
+
+  const pulses=[];
+  function spawn(x,y,str=1){
+    pulses.push({x,y,str,life:1});
+  }
+  function pointer(e){
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+    const my = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+    spawn(mx,my,1.2);
+  }
+  canvas.addEventListener('mousedown', pointer);
+  canvas.addEventListener('touchstart', pointer, {passive:false});
+
+  function draw(){
+    ctx.clearRect(0,0,canvas.clientWidth,canvas.clientHeight);
+    // draw links
+    links.forEach(l=>{
+      ctx.beginPath(); ctx.moveTo(l.a.x,l.a.y); ctx.lineTo(l.b.x,l.b.y);
+      ctx.strokeStyle = `rgba(6,90,150,${0.04 + 0.18*l.w})`; ctx.lineWidth = 1; ctx.stroke();
+    });
+    // update pulses
+    pulses.forEach(p=> p.life -= 0.02);
+    for(let i=0;i<nodes.length;i++) nodes[i].act *= 0.96;
+    pulses.forEach(p=>{
+      nodes.forEach(n=>{
+        const dx = n.x - p.x, dy = n.y - p.y;
+        const d = Math.sqrt(dx*dx + dy*dy);
+        const inf = Math.max(0, 1 - d/160) * p.str;
+        n.act += inf * 0.9;
+      });
+    });
+    links.forEach(l=>{
+      const t = l.a.act * l.w * 0.03;
+      l.b.act += t;
+    });
+    nodes.forEach(n=>{
+      const r = 6 + Math.min(18, n.act * 28);
+      const grad = ctx.createRadialGradient(n.x - r*0.2, n.y - r*0.2, 1, n.x, n.y, r*1.6);
+      grad.addColorStop(0, `rgba(13,133,255, ${0.9*Math.min(1,n.act)})`);
+      grad.addColorStop(1, `rgba(6,40,80, ${0.02 + Math.min(0.18, n.act*0.18)})`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(n.x, n.y, r, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(n.x, n.y, r+4, 0, Math.PI*2); ctx.strokeStyle = `rgba(13,133,255, ${0.06 + Math.min(0.3, n.act*0.3)})`; ctx.lineWidth=1.4; ctx.stroke();
+    });
+    for(let i=pulses.length-1;i>=0;i--) if(pulses[i].life <= 0) pulses.splice(i,1);
+    requestAnimationFrame(draw);
+  }
+  draw();
+  window.addEventListener('resize', ()=>{ layout(); });
+})();
+
+/* ============================
+   Accessibility helpers
+   ============================ */
+// ensure pages and important elements are focusable
+document.querySelectorAll('.page').forEach(p => p.setAttribute('tabindex','0'));
+document.querySelectorAll('button, a, input, textarea').forEach(e => e.setAttribute('tabindex', e.hasAttribute('tabindex') ? e.getAttribute('tabindex') : '0'));
+
+/* ============================
+   Ensure initial focus
+   ============================ */
+document.getElementById('site-wrap').focus();
+
+</script>
+</body>
+</html>
+
